@@ -5,3 +5,7 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 .pytest_cache/
+
+# Reference documents and the written report are not published
+ML 3 (1).pdf
+report/
