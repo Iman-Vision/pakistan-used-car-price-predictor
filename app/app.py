@@ -126,16 +126,39 @@ CSS = Template(
         border-radius: 10px !important;
     }
 
-    /* ---- primary buttons ------------------------------------------------ */
+    /* ---- buttons -------------------------------------------------------- */
+    /* No segmented control is used: it keeps a light pill and a default label
+       colour from the Streamlit theme, which is unreadable on the dark theme.
+       These two button kinds are styled end to end instead. */
     [data-testid="stBaseButton-primary"],
     [data-testid="stBaseButton-primaryFormSubmit"],
     button[kind="primary"], button[kind="primaryFormSubmit"] {
         background-color: $accent !important; border: 1px solid $accent !important;
     }
+    [data-testid="stBaseButton-secondary"], button[kind="secondary"] {
+        background-color: $surface !important; border: 1px solid $line !important;
+    }
+    .stApp [data-testid="stBaseButton-secondary"]:hover,
+    .stApp button[kind="secondary"]:hover {
+        background-color: $panel !important; border-color: $accent !important;
+    }
+    .stApp [data-testid="stBaseButton-primary"]:hover,
+    .stApp [data-testid="stBaseButton-primaryFormSubmit"]:hover,
+    .stApp button[kind="primary"]:hover,
+    .stApp button[kind="primaryFormSubmit"]:hover {
+        background-color: $accent !important; border-color: $accent !important;
+    }
+    .stApp [data-testid^="stBaseButton"] p, .stApp button[kind] p {
+        color: $text !important; -webkit-text-fill-color: $text !important;
+    }
     .stApp [data-testid="stBaseButton-primary"] p,
     .stApp [data-testid="stBaseButton-primaryFormSubmit"] p,
     .stApp button[kind="primary"] p,
-    .stApp button[kind="primaryFormSubmit"] p { color: $on_accent !important; }
+    .stApp button[kind="primaryFormSubmit"] p,
+    .stApp [data-testid="stBaseButton-primary"]:hover p,
+    .stApp button[kind="primary"]:hover p {
+        color: $on_accent !important; -webkit-text-fill-color: $on_accent !important;
+    }
 
     /* ---- metric cards --------------------------------------------------- */
     [data-testid="stMetric"] {
@@ -452,6 +475,29 @@ def details_view(metadata) -> None:
     )
 
 
+def set_view(name: str) -> None:
+    """Callback so the switch repaints before the script reruns."""
+    st.session_state["view"] = name
+
+
+def view_switch() -> str:
+    """Estimate / Model details switch built from buttons we fully style."""
+    if "view" not in st.session_state:
+        st.session_state["view"] = "Estimate"
+    current = st.session_state["view"]
+    buttons = st.columns([1.1, 1.1, 4], gap="small")
+    for column, name in zip(buttons, ("Estimate", "Model details")):
+        column.button(
+            name,
+            key=f"view_{name}",
+            width="stretch",
+            type="primary" if current == name else "secondary",
+            on_click=set_view,
+            args=(name,),
+        )
+    return str(st.session_state["view"])
+
+
 def main() -> None:
     theme = "dark" if st.session_state.get("dark_mode") else "light"
     apply_style(theme)
@@ -459,9 +505,7 @@ def main() -> None:
     model, metadata = load_artifacts()
     render_header(metadata)
 
-    view = st.segmented_control(
-        "View", ["Estimate", "Model details"], default="Estimate", label_visibility="collapsed"
-    )
+    view = view_switch()
     st.divider()
 
     if view == "Model details":

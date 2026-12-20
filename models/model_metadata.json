@@ -13,7 +13,7 @@
     "MedianAPE": 6.94988188976378
   },
   "cv_metrics": {
-    "cv_mae": 568735.0
+    "cv_mae": 570534.9
   },
   "input_features": [
     "brand",
@@ -150,39 +150,39 @@
   "top_features": [
     {
       "feature": "engine_cc",
-      "mae_increase_pkr": 1967184.0833333333
+      "mae_increase_pkr": 1962120.8
     },
     {
       "feature": "year",
-      "mae_increase_pkr": 1643406.1666666667
+      "mae_increase_pkr": 1642775.775
     },
     {
       "feature": "transmission",
-      "mae_increase_pkr": 484213.5833333333
+      "mae_increase_pkr": 476475.1875
     },
     {
       "feature": "model",
-      "mae_increase_pkr": 475416.75
+      "mae_increase_pkr": 469359.5875
     },
     {
       "feature": "brand",
-      "mae_increase_pkr": 471162.8333333333
+      "mae_increase_pkr": 467229.3375
     },
     {
       "feature": "mileage_km",
-      "mae_increase_pkr": 282166.8333333333
+      "mae_increase_pkr": 282738.35
     },
     {
       "feature": "fuel_type",
-      "mae_increase_pkr": 177961.25
+      "mae_increase_pkr": 178339.09375
     },
     {
       "feature": "city",
-      "mae_increase_pkr": 31698.208333333332
+      "mae_increase_pkr": 27204.04375
     },
     {
       "feature": "variant",
-      "mae_increase_pkr": 3942.7083333333335
+      "mae_increase_pkr": 3247.825
     }
   ]
 }
