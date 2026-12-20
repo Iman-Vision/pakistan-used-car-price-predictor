@@ -71,10 +71,18 @@ A trust warning applies to Pickle: only load trusted files because deserialising
 
 ## Setup
 
+For the app only:
+
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+```
+
+For the full notebook workflow, which adds matplotlib, seaborn, Jupyter and pytest:
+
+```bash
+pip install -r requirements-dev.txt
 python -m ipykernel install --user --name autoworth-pk
 ```
 
@@ -96,10 +104,13 @@ The app requires a browser and the saved model files in `models/`.
 
 ## Deploy
 
+The app is ready for Streamlit Community Cloud. At runtime it needs only the files in
+`models/` and the packages in `requirements.txt`; the raw data is not required.
+
 1. Push this repository to GitHub.
 2. Open Streamlit Community Cloud and connect the repository.
 3. Select `app/app.py` as the main file.
-4. Use `requirements.txt` for dependencies.
+4. In the advanced settings choose Python 3.12 and keep `requirements.txt` for dependencies.
 5. Deploy the app.
 
 ## Project Structure
