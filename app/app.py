@@ -24,6 +24,8 @@ PALETTES = {
         "muted": "#6b7280",
         "line": "#e5e7eb",
         "accent": "#0f766e",
+        "on_accent": "#ffffff",
+        "scheme": "light",
     },
     "dark": {
         "bg": "#0d1411",
@@ -33,6 +35,8 @@ PALETTES = {
         "muted": "#93a29b",
         "line": "#2b3a33",
         "accent": "#2fbfa6",
+        "on_accent": "#04231d",
+        "scheme": "dark",
     },
 }
 
@@ -44,10 +48,12 @@ CSS = Template(
         --secondary-background-color: $panel;
         --text-color: $text;
         --primary-color: $accent;
+        color-scheme: $scheme;
     }
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
         background-color: $bg !important;
     }
+    .stApp, .stApp * { -webkit-text-fill-color: currentColor; }
     .block-container { max-width: 1040px; padding-top: 2.2rem; padding-bottom: 3rem; }
     header[data-testid="stHeader"] { background: transparent; }
 
@@ -78,16 +84,38 @@ CSS = Template(
     div[data-baseweb="input"], div[data-baseweb="select"] > div, div[data-baseweb="base-input"] {
         background-color: $surface !important; border-color: $line !important;
     }
-    div[data-baseweb="input"] input, div[data-baseweb="select"] div,
-    input, textarea, [data-testid="stNumberInput"] button { color: $text !important; }
+    .stApp input, .stApp textarea, .stApp select,
+    .stApp div[data-baseweb="select"] div,
+    .stApp div[data-baseweb="select"] span,
+    .stApp div[data-baseweb="input"] input,
+    .stApp [data-testid="stNumberInput"] input {
+        color: $text !important;
+        -webkit-text-fill-color: $text !important;
+    }
+    .stApp input::placeholder, .stApp textarea::placeholder {
+        color: $muted !important; -webkit-text-fill-color: $muted !important;
+    }
     [data-testid="stNumberInput"] button {
         background-color: $surface !important; border-color: $line !important;
+        color: $text !important;
     }
     div[data-baseweb="popover"] div, ul[role="listbox"], li[role="option"] {
         background-color: $surface !important; color: $text !important;
     }
     [data-testid="stSegmentedControl"] button, div[role="radiogroup"] button {
         background-color: $surface !important; color: $text !important; border-color: $line !important;
+    }
+
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stBaseButton-primaryFormSubmit"],
+    button[kind="primary"], button[kind="primaryFormSubmit"] {
+        background-color: $accent !important; border: 1px solid $accent !important;
+    }
+    .stApp [data-testid="stBaseButton-primary"] p,
+    .stApp [data-testid="stBaseButton-primaryFormSubmit"] p,
+    .stApp button[kind="primary"] p,
+    .stApp button[kind="primaryFormSubmit"] p {
+        color: $on_accent !important;
     }
 
     [data-testid="stMetric"] { background-color: $panel; border: 1px solid $line;
@@ -101,6 +129,7 @@ CSS = Template(
                                  border-bottom: 1px solid $line; color: $text; }
     table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
     table.cmp thead th { color: $muted; font-weight: 600; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
     .bar-row { display: grid; grid-template-columns: 130px 1fr 110px; align-items: center;
                gap: .7rem; margin: .4rem 0; font-size: .84rem; }
@@ -108,6 +137,20 @@ CSS = Template(
     .bar-track { background-color: $panel; border-radius: 6px; height: 10px; overflow: hidden; }
     .bar-fill { background-color: $accent; height: 100%; border-radius: 6px; }
     .bar-value { color: $muted; text-align: right; font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 720px) {
+        .block-container { padding: 1.2rem 1rem 2.4rem !important; }
+        .est-price { font-size: clamp(1.7rem, 8vw, 2.2rem); }
+        [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: .7rem !important; }
+        [data-testid="stHorizontalBlock"] > div { flex: 1 1 100% !important; min-width: 100% !important; }
+        table.cmp { font-size: .76rem; }
+        table.cmp th, table.cmp td { padding: .45rem .5rem; }
+        .bar-row { grid-template-columns: 1fr auto; row-gap: .3rem;
+                   grid-template-areas: "label value" "track track"; }
+        .bar-label { grid-area: label; }
+        .bar-value { grid-area: value; }
+        .bar-track { grid-area: track; }
+    }
     </style>
     """
 )
@@ -153,7 +196,10 @@ def html_table(rows: list[dict], columns: list[str]) -> str:
     body = "".join(
         "<tr>" + "".join(f"<td>{row[name]}</td>" for name in columns) + "</tr>" for row in rows
     )
-    return f'<table class="cmp"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
+    return (
+        f'<div class="table-wrap"><table class="cmp">'
+        f"<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
+    )
 
 
 def html_bars(items: list[tuple[str, float]]) -> str:

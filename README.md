@@ -11,7 +11,7 @@ AutoWorth PK estimates the asking price of a used car in Pakistan in Pakistani r
 
 ## Dataset
 
-The project uses `used_cars_pk_2026.csv`, a 2026 used-car listings dataset containing 10,589 raw rows and 17 columns. The raw source is preserved at `data/raw/used_cars_pk_2026.csv`. Listing links point to PakWheels listings, but the Kaggle dataset name and license are not recorded in the workspace. Confirm the Kaggle page license before public distribution.
+The project uses `used_cars_pk_2026.csv`, taken from the Kaggle dataset [Pakistan Used Cars Dataset: Prices & Specs 2026](https://www.kaggle.com/datasets/danishjmeo/pakistan-used-cars-dataset-prices-and-specs-2026) by Danish Javaid Meo. It holds 10,589 raw used-car listings and 17 columns, and the raw source is preserved at `data/raw/used_cars_pk_2026.csv`. The listings were collected from publicly visible PakWheels ads on 28 September 2026. The Kaggle license is "Other (specified in description)": the original content belongs to PakWheels and its users, and the dataset is shared for research and educational use only.
 
 The data contains the target `price_pkr`, model year, mileage, brand, model, variant, fuel type, transmission, engine capacity and city. The target is measured in PKR. Cleaning removed 34 duplicate or implausible rows, leaving 10,555 rows and 740 missing values across the cleaned frame.
 
