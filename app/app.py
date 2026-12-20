@@ -17,25 +17,29 @@ st.set_page_config(page_title="AutoWorth PK", page_icon="PK", layout="wide")
 
 PALETTES = {
     "light": {
-        "bg": "#ffffff",
+        "bg": "#f6f8f7",
         "surface": "#ffffff",
-        "panel": "#f4f6f5",
-        "text": "#17211d",
-        "muted": "#6b7280",
-        "line": "#e5e7eb",
+        "panel": "#eef3f1",
+        "text": "#12201b",
+        "muted": "#657970",
+        "line": "#e0e7e4",
         "accent": "#0f766e",
+        "accent_soft": "#e3f1ee",
         "on_accent": "#ffffff",
+        "shadow": "0 1px 2px rgba(16, 24, 40, .05)",
         "scheme": "light",
     },
     "dark": {
-        "bg": "#0d1411",
-        "surface": "#182521",
-        "panel": "#1a2621",
-        "text": "#e8eeeb",
-        "muted": "#9db0a8",
-        "line": "#2f4038",
-        "accent": "#2fbfa6",
+        "bg": "#0b1210",
+        "surface": "#141f1b",
+        "panel": "#1a2722",
+        "text": "#e7efeb",
+        "muted": "#93a9a0",
+        "line": "#2a3a33",
+        "accent": "#34d1b2",
+        "accent_soft": "#12332c",
         "on_accent": "#04231d",
+        "shadow": "none",
         "scheme": "dark",
     },
 }
@@ -45,7 +49,7 @@ CSS = Template(
     <style>
     :root, .stApp {
         --background-color: $bg;
-        --secondary-background-color: $panel;
+        --secondary-background-color: $surface;
         --text-color: $text;
         --primary-color: $accent;
         color-scheme: $scheme;
@@ -55,7 +59,8 @@ CSS = Template(
         background-color: $bg !important;
     }
     header[data-testid="stHeader"] { background: transparent !important; box-shadow: none !important; }
-    .block-container { max-width: 1180px; padding: 1.7rem 2rem 2.6rem; }
+    .block-container { max-width: 1200px; padding: .9rem 2rem 3rem; }
+    [data-testid="stMain"] [data-testid="stVerticalBlock"] { gap: .8rem; }
 
     /* ---- form controls -------------------------------------------------- */
     /* The light background is painted by the baseweb wrapper elements
@@ -75,7 +80,13 @@ CSS = Template(
     }
     .stApp [data-testid="stTextInputRootElement"],
     .stApp [data-testid="stNumberInputContainer"] {
-        border: 1px solid $line !important; border-radius: 8px !important;
+        border: 1px solid $line !important; border-radius: 9px !important;
+    }
+    .stApp [data-baseweb="select"] > div { border-radius: 9px !important; }
+    .stApp [data-baseweb="select"]:focus-within > div,
+    .stApp [data-testid="stTextInputRootElement"]:focus-within,
+    .stApp [data-testid="stNumberInputContainer"]:focus-within {
+        border-color: $accent !important;
     }
     .stApp input::placeholder, .stApp textarea::placeholder {
         color: $muted !important; -webkit-text-fill-color: $muted !important; opacity: 1 !important;
@@ -113,23 +124,23 @@ CSS = Template(
     [data-testid="stExpander"] li,
     [data-testid="stExpander"] span,
     [data-testid="stMetricValue"], [data-testid="stMetricValue"] div,
-    table.cmp th, table.cmp td, .bar-label, .brand-name, .est-price { color: $text; }
+    table.cmp th, table.cmp td, .bar-label, .bar-value { color: $text; }
     [data-testid="stExpander"] summary svg { fill: $text; }
     [data-testid="stCaptionContainer"] p { color: $muted !important; }
+    [data-testid="stWidgetLabel"] p { color: $muted !important; font-size: .8rem !important;
+                                     font-weight: 600 !important; }
 
-    hr, [data-testid="stDivider"] { border-color: $line !important; }
+    hr, [data-testid="stDivider"] { border-color: $line !important; margin: .7rem 0 !important; }
     [data-testid="stVerticalBlockBorderWrapper"] {
-        border-color: $line !important; background-color: transparent !important;
+        border-color: $line !important; background-color: $surface !important;
+        border-radius: 14px !important; box-shadow: $shadow;
     }
     [data-testid="stExpander"] details {
         background-color: $surface !important; border: 1px solid $line !important;
-        border-radius: 10px !important;
+        border-radius: 12px !important;
     }
 
     /* ---- buttons -------------------------------------------------------- */
-    /* No segmented control is used: it keeps a light pill and a default label
-       colour from the Streamlit theme, which is unreadable on the dark theme.
-       These two button kinds are styled end to end instead. */
     [data-testid="stBaseButton-primary"],
     [data-testid="stBaseButton-primaryFormSubmit"],
     button[kind="primary"], button[kind="primaryFormSubmit"] {
@@ -150,6 +161,7 @@ CSS = Template(
     }
     .stApp [data-testid^="stBaseButton"] p, .stApp button[kind] p {
         color: $text !important; -webkit-text-fill-color: $text !important;
+        font-weight: 600 !important;
     }
     .stApp [data-testid="stBaseButton-primary"] p,
     .stApp [data-testid="stBaseButton-primaryFormSubmit"] p,
@@ -160,63 +172,115 @@ CSS = Template(
         color: $on_accent !important; -webkit-text-fill-color: $on_accent !important;
     }
 
+    /* ---- view switch: two buttons joined into one segmented control ------ */
+    .st-key-views { margin-bottom: .55rem; }
+    .st-key-views [data-testid="stHorizontalBlock"] { gap: 0 !important; }
+    .st-key-views [data-testid="stBaseButton-secondary"],
+    .st-key-views button[kind="secondary"] {
+        background-color: $surface !important; border: 1px solid $line !important;
+        border-radius: 0 !important; box-shadow: none !important;
+    }
+    .st-key-views [data-testid="stBaseButton-secondary"] p,
+    .st-key-views button[kind="secondary"] p {
+        color: $muted !important; -webkit-text-fill-color: $muted !important;
+    }
+    .st-key-views [data-testid="stBaseButton-secondary"]:hover,
+    .st-key-views button[kind="secondary"]:hover {
+        background-color: $panel !important; border-color: $line !important;
+    }
+    .st-key-views [data-testid="stBaseButton-secondary"]:hover p {
+        color: $text !important; -webkit-text-fill-color: $text !important;
+    }
+    .st-key-views [data-testid="stBaseButton-primary"] {
+        background-color: $accent !important; border: 1px solid $accent !important;
+        border-radius: 0 !important; box-shadow: none !important;
+        position: relative; z-index: 1;
+    }
+    .st-key-view-estimate button { border-radius: 11px 0 0 11px !important; }
+    .st-key-view-details button { border-radius: 0 11px 11px 0 !important; margin-left: -1px; }
+    .st-key-views button { height: 2.6rem !important; }
+
     /* ---- metric cards --------------------------------------------------- */
     [data-testid="stMetric"] {
         background-color: $panel; border: 1px solid $line;
-        border-radius: 10px; padding: 10px 14px;
+        border-radius: 12px; padding: .6rem .85rem;
     }
-    [data-testid="stMetricLabel"] p { color: $muted !important; font-size: .78rem !important; }
-    [data-testid="stMetricValue"] { font-size: 1.55rem !important; line-height: 1.25 !important; }
+    [data-testid="stMetricLabel"] p { color: $muted !important; font-size: .74rem !important; }
+    [data-testid="stMetricValue"] { font-size: 1.4rem !important; line-height: 1.25 !important; }
     [data-testid="stMetricValue"] > div {
         white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
     }
 
     /* ---- app widgets ---------------------------------------------------- */
-    .brand-name { font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; }
-    .brand-sub { color: $muted; font-size: .86rem; margin-top: .15rem; }
-    .card-title { color: $text; font-size: .95rem; font-weight: 700; }
-    .card-sub { color: $muted; font-size: .8rem; margin: .1rem 0 .6rem; }
+    .brand-name { font-size: 1.5rem; font-weight: 750; letter-spacing: -.025em; color: $text; }
+    .brand-sub { color: $muted; font-size: .88rem; margin-top: .2rem; }
+    .card-title { color: $text; font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
+    .card-sub { color: $muted; font-size: .82rem; margin: .15rem 0 .85rem; }
 
     .stat-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-                  gap: .65rem; margin: 1.15rem 0 .35rem; }
-    .stat-card { background-color: $panel; border: 1px solid $line;
-                 border-radius: 10px; padding: .6rem .8rem; }
-    .stat-label { color: $muted; font-size: .68rem; font-weight: 600;
+                  gap: .7rem; margin: .9rem 0 .2rem; }
+    .stat-card { background-color: $surface; border: 1px solid $line;
+                 border-radius: 12px; padding: .65rem .85rem; box-shadow: $shadow; }
+    .stat-label { color: $muted; font-size: .68rem; font-weight: 650;
                   letter-spacing: .07em; text-transform: uppercase; }
-    .stat-value { color: $text; font-size: 1rem; font-weight: 650;
-                  margin-top: .2rem; font-variant-numeric: tabular-nums; }
+    .stat-value { color: $text; font-size: 1.02rem; font-weight: 700;
+                  margin-top: .22rem; font-variant-numeric: tabular-nums; }
 
-    .est-label { color: $muted; font-size: .72rem; font-weight: 600;
+    .est-label { color: $muted; font-size: .72rem; font-weight: 650;
                  letter-spacing: .09em; text-transform: uppercase; }
-    .est-price { font-size: 2.35rem; font-weight: 700; letter-spacing: -.03em;
-                 line-height: 1.1; margin: .45rem 0 .3rem; }
+    .est-price { font-size: 2.3rem; font-weight: 750; letter-spacing: -.035em;
+                 line-height: 1.08; margin: .5rem 0 .1rem; color: $text;
+                 font-variant-numeric: tabular-nums; }
     .est-price.muted { color: $muted !important; }
-    .est-note { color: $muted; font-size: .8rem; line-height: 1.55; }
-    .est-range { border-top: 1px solid $line; margin-top: 1rem; padding-top: .8rem;
-                 font-size: .9rem; color: $muted; }
-    .est-range strong { color: $text; }
-    .footer { border-top: 1px solid $line; margin-top: 1.8rem; padding-top: .9rem;
+    .est-note { color: $muted; font-size: .82rem; line-height: 1.6; }
+    .est-range { display: inline-block; margin-top: .55rem; padding: .28rem .6rem;
+                 background-color: $accent_soft; border-radius: 8px;
+                 font-size: .82rem; color: $text; }
+    .est-range strong { color: $text; font-weight: 700; }
+
+    .spec { background-color: $panel; border-radius: 12px; padding: .7rem .85rem; }
+    .spec-title { color: $text; font-size: .95rem; font-weight: 700; }
+    .spec-line { color: $muted; font-size: .8rem; line-height: 1.65;
+                 margin-top: .1rem; }
+
+    .section-title { color: $text; font-size: 1.05rem; font-weight: 700;
+                     letter-spacing: -.01em; margin: .3rem 0 .5rem; }
+    .section-sub { color: $muted; font-size: .82rem; margin: -.3rem 0 .7rem; }
+    .bullet { color: $muted; font-size: .84rem; line-height: 1.6;
+              padding-left: .95rem; position: relative; margin: .28rem 0; }
+    .bullet::before { content: ""; position: absolute; left: 0; top: .55em;
+                      width: 5px; height: 5px; border-radius: 50%;
+                      background-color: $accent; }
+    .bullet strong { color: $text; }
+
+    .footer { border-top: 1px solid $line; margin-top: 2rem; padding-top: .9rem;
               color: $muted; font-size: .78rem; }
 
     table.cmp { width: 100%; border-collapse: collapse; font-size: .86rem; }
-    table.cmp th, table.cmp td { text-align: right; padding: .55rem .7rem;
+    table.cmp th, table.cmp td { text-align: right; padding: .6rem .7rem;
                                  border-bottom: 1px solid $line; }
     table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
-    table.cmp thead th { color: $muted; font-weight: 600; }
+    table.cmp thead th { color: $muted; font-weight: 650; }
+    table.cmp tbody tr:last-child td { border-bottom: none; }
+    table.cmp tbody tr:hover { background-color: $panel; }
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
     .bar-row { display: grid; grid-template-columns: 130px 1fr 110px; align-items: center;
-               gap: .7rem; margin: .4rem 0; font-size: .84rem; }
+               gap: .7rem; margin: .45rem 0; font-size: .84rem; }
     .bar-track { background-color: $panel; border-radius: 6px; height: 10px; overflow: hidden; }
     .bar-fill { background-color: $accent; height: 100%; border-radius: 6px; }
     .bar-value { color: $muted; text-align: right; font-variant-numeric: tabular-nums; }
 
     @media (max-width: 720px) {
-        .block-container { padding: 1.2rem 1rem 2.2rem !important; }
+        .block-container { padding: .8rem 1rem 2.2rem !important; }
         .est-price { font-size: clamp(1.7rem, 8vw, 2.2rem); }
         .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: .7rem !important; }
         [data-testid="stHorizontalBlock"] > div { flex: 1 1 100% !important; min-width: 100% !important; }
+        .st-key-views [data-testid="stHorizontalBlock"] { gap: 0 !important; }
+        .st-key-views [data-testid="stHorizontalBlock"] > div {
+            flex: 1 1 42% !important; min-width: 42% !important;
+        }
         table.cmp { font-size: .76rem; }
         table.cmp th, table.cmp td { padding: .45rem .5rem; }
         .bar-row { grid-template-columns: 1fr auto; row-gap: .3rem;
@@ -253,6 +317,16 @@ def apply_style(theme: str) -> None:
     st.markdown(CSS.substitute(**PALETTES[theme]), unsafe_allow_html=True)
 
 
+def format_amount(value: float) -> str:
+    """Amount in crore or lakh, without the currency prefix."""
+    value = float(value)
+    if value >= 1e7:
+        return f"{value / 1e7:.2f} crore"
+    if value >= 1e5:
+        return f"{value / 1e5:.2f} lakh"
+    return f"{value:,.0f}"
+
+
 def html_stats(items: list[tuple[str, str]]) -> str:
     cards = "".join(
         f'<div class="stat-card"><div class="stat-label">{label}</div>'
@@ -262,8 +336,7 @@ def html_stats(items: list[tuple[str, str]]) -> str:
     return f'<div class="stat-strip">{cards}</div>'
 
 
-def render_header(metadata: dict) -> None:
-    metrics = metadata["test_metrics"]
+def render_header() -> None:
     brand_col, toggle_col = st.columns([3, 1], vertical_alignment="center")
     with brand_col:
         st.markdown(
@@ -274,12 +347,15 @@ def render_header(metadata: dict) -> None:
     with toggle_col:
         st.toggle("Dark mode", key="dark_mode")
 
+
+def render_stats(metadata: dict) -> None:
+    metrics = metadata["test_metrics"]
     st.markdown(
         html_stats(
             [
                 ("Dataset", f"{metadata['training_rows'] + metadata['test_rows']:,} listings"),
                 ("Inputs", f"{len(metadata['input_features'])} features"),
-                ("Test MAE", f"{metrics['MAE']:,.0f} PKR"),
+                ("Test MAE", f"PKR {format_amount(metrics['MAE'])}"),
                 ("Test R\u00b2", f"{metrics['R2']:.4f}"),
             ]
         ),
@@ -311,6 +387,24 @@ def html_bars(items: list[tuple[str, float]]) -> str:
     return "".join(rows)
 
 
+def html_spec(car: dict) -> str:
+    """Compact summary of the specs currently in the form."""
+    title = f"{car['brand']} {car['model']}"
+    if car["variant"]:
+        title += f" {car['variant']}"
+    lines = [
+        f"{car['year']} \u00b7 {car['mileage_km']:,.0f} km",
+        f"{car['fuel_type']} \u00b7 {car['transmission']}",
+        f"{car['city']} \u00b7 {car['engine_cc']:,.0f} cc",
+    ]
+    body = "".join(f'<div class="spec-line">{line}</div>' for line in lines)
+    return f'<div class="spec"><div class="spec-title">{title}</div>{body}</div>'
+
+
+def html_bullets(lines: list[str]) -> str:
+    return "".join(f'<div class="bullet">{line}</div>' for line in lines)
+
+
 def estimate_view(model, metadata) -> None:
     categories = metadata["categories"]
     ranges = metadata["numeric_ranges"]
@@ -319,7 +413,7 @@ def estimate_view(model, metadata) -> None:
     mileage_max = int(ranges["mileage_km"][1])
     engine_min, engine_max = ranges["engine_cc"]
 
-    left, right = st.columns([1.4, 1], gap="large")
+    left, right = st.columns([1.15, 1], gap="medium")
 
     with left:
         with st.container(border=True):
@@ -358,6 +452,18 @@ def estimate_view(model, metadata) -> None:
                 variant = st.text_input("Variant (optional)", placeholder="For example, Altis 1.6")
                 submitted = st.form_submit_button("Estimate price", type="primary", width="stretch")
 
+    car = {
+        "brand": brand,
+        "model": model_name,
+        "variant": variant,
+        "year": year,
+        "mileage_km": mileage,
+        "fuel_type": fuel,
+        "transmission": transmission,
+        "engine_cc": engine_cc,
+        "city": city,
+    }
+
     with right:
         with st.container(border=True):
             st.markdown('<div class="est-label">Estimated asking price</div>', unsafe_allow_html=True)
@@ -371,57 +477,55 @@ def estimate_view(model, metadata) -> None:
                 )
             else:
                 st.markdown(
-                    f'<div class="est-price">{predict.format_pkr(price)}</div>',
+                    f'<div class="est-price">PKR {format_amount(price)}</div>',
                     unsafe_allow_html=True,
                 )
                 price_range = st.session_state.get("estimate_range")
                 if price_range:
                     low, high = price_range
                     st.markdown(
-                        '<div class="est-range">Likely range<br>'
-                        f"<strong>{predict.format_pkr(low)} – {predict.format_pkr(high)}</strong></div>",
+                        '<div class="est-range">Likely range &nbsp;'
+                        f"<strong>PKR {format_amount(low)} &ndash; "
+                        f"{format_amount(high)}</strong></div>",
                         unsafe_allow_html=True,
                     )
                 st.markdown(
-                    '<div class="est-note" style="margin-top:.9rem">Model estimate of an asking '
-                    "price, not a formal valuation.</div>",
+                    '<div class="est-note" style="margin-top:.7rem">Indicative asking price, '
+                    "not a formal valuation.</div>",
                     unsafe_allow_html=True,
                 )
+            st.markdown(html_spec(car), unsafe_allow_html=True)
             st.divider()
             metric_left, metric_right = st.columns(2)
             metric_left.metric("Test MAE (PKR)", f"{metrics['MAE']:,.0f}")
             metric_right.metric("Test R\u00b2", f"{metrics['R2']:.4f}")
 
-    with st.expander("How the estimate is produced"):
+    with st.container(border=True):
+        st.markdown('<div class="section-title">How the estimate is produced</div>', unsafe_allow_html=True)
         st.markdown(
-            f"- Nine inputs (brand, model, variant, year, mileage, fuel, transmission, "
-            f"engine size, city) go through one scikit-learn pipeline, so no preprocessing "
-            f"leaks from the test set.\n"
-            f"- The pipeline derives car age, kilometres per year and an engine band, then "
-            f"imputes, scales, encodes and selects features.\n"
-            f"- Six model families were compared with five-fold cross-validation; XGBoost won "
-            f"on cross-validated MAE and is retrained on all "
-            f"{metadata['training_rows']:,} training rows.\n"
-            f"- The range comes from two saved quantile models and covers 77.0 percent of the "
-            f"test listings."
+            html_bullets(
+                [
+                    "Nine inputs (brand, model, variant, year, mileage, fuel, transmission, "
+                    "engine size, city) go through <strong>one scikit-learn pipeline</strong>, so "
+                    "no preprocessing leaks from the test set.",
+                    "The pipeline derives car age, kilometres per year and an engine band, then "
+                    "imputes, scales, encodes and selects features.",
+                    "Six model families were compared with five-fold cross-validation; "
+                    "<strong>XGBoost</strong> won on cross-validated MAE and is retrained on all "
+                    f"{metadata['training_rows']:,} training rows.",
+                    "The range comes from two saved quantile models and covers "
+                    "<strong>77.0 percent</strong> of the test listings.",
+                ]
+            ),
+            unsafe_allow_html=True,
         )
 
     if submitted:
-        car = {
-            "brand": brand,
-            "model": model_name,
-            "variant": variant or None,
-            "year": year,
-            "mileage_km": mileage,
-            "fuel_type": fuel,
-            "transmission": transmission,
-            "engine_cc": engine_cc,
-            "city": city,
-        }
+        payload = {key: (value or None) if key == "variant" else value for key, value in car.items()}
         try:
-            price = float(predict.predict_price(car, model=model)[0])
+            price = float(predict.predict_price(payload, model=model)[0])
             st.session_state["estimate_price"] = price
-            price_range = predict.predict_range(car)
+            price_range = predict.predict_range(payload)
             if price_range is not None:
                 st.session_state["estimate_range"] = (
                     float(price_range[0][0]),
@@ -441,32 +545,43 @@ def details_view(metadata) -> None:
 
     comparison = load_comparison()
     if not comparison.empty:
-        st.subheader("Model comparison")
-        rows = [
-            {
-                "Model": row["Model"],
-                "Training Time (s)": f"{row['Training Time (s)']:,.2f}",
-                "MAE (PKR)": f"{row['MAE']:,.0f}",
-                "RMSE (PKR)": f"{row['RMSE']:,.0f}",
-                "R\u00b2": f"{row['R2']:.4f}",
-                "CV MAE (PKR)": f"{row['CV MAE']:,.0f}",
-            }
-            for _, row in comparison.iterrows()
-        ]
-        st.markdown(
-            html_table(
-                rows,
-                ["Model", "Training Time (s)", "MAE (PKR)", "RMSE (PKR)", "R\u00b2", "CV MAE (PKR)"],
-            ),
-            unsafe_allow_html=True,
-        )
+        with st.container(border=True):
+            st.markdown(
+                '<div class="section-title">Model comparison</div>'
+                '<div class="section-sub">Sorted by test mean absolute error.</div>',
+                unsafe_allow_html=True,
+            )
+            rows = [
+                {
+                    "Model": row["Model"],
+                    "Training Time (s)": f"{row['Training Time (s)']:,.2f}",
+                    "MAE (PKR)": f"{row['MAE']:,.0f}",
+                    "RMSE (PKR)": f"{row['RMSE']:,.0f}",
+                    "R\u00b2": f"{row['R2']:.4f}",
+                    "CV MAE (PKR)": f"{row['CV MAE']:,.0f}",
+                }
+                for _, row in comparison.iterrows()
+            ]
+            st.markdown(
+                html_table(
+                    rows,
+                    ["Model", "Training Time (s)", "MAE (PKR)", "RMSE (PKR)", "R\u00b2",
+                     "CV MAE (PKR)"],
+                ),
+                unsafe_allow_html=True,
+            )
 
     top_features = metadata.get("top_features")
     if top_features:
-        st.subheader("What drives the price")
-        st.caption("Permutation importance: the test MAE increase in PKR when a feature is shuffled")
-        items = [(item["feature"], float(item["mae_increase_pkr"])) for item in top_features]
-        st.markdown(html_bars(items), unsafe_allow_html=True)
+        with st.container(border=True):
+            st.markdown(
+                '<div class="section-title">What drives the price</div>'
+                '<div class="section-sub">Permutation importance: the test MAE increase in PKR '
+                "when a feature is shuffled.</div>",
+                unsafe_allow_html=True,
+            )
+            items = [(item["feature"], float(item["mae_increase_pkr"])) for item in top_features]
+            st.markdown(html_bars(items), unsafe_allow_html=True)
 
     st.caption(
         f"Trained on {metadata['training_rows']:,} listings \u00b7 "
@@ -481,20 +596,22 @@ def set_view(name: str) -> None:
 
 
 def view_switch() -> str:
-    """Estimate / Model details switch built from buttons we fully style."""
+    """Estimate / Model details segmented switch built from two styled buttons."""
     if "view" not in st.session_state:
         st.session_state["view"] = "Estimate"
     current = st.session_state["view"]
-    buttons = st.columns([1.1, 1.1, 4], gap="small")
-    for column, name in zip(buttons, ("Estimate", "Model details")):
-        column.button(
-            name,
-            key=f"view_{name}",
-            width="stretch",
-            type="primary" if current == name else "secondary",
-            on_click=set_view,
-            args=(name,),
-        )
+    with st.container(key="views"):
+        columns = st.columns([1, 1, 4], gap="small")
+        for column, name, key in zip(columns, ("Estimate", "Model details"),
+                                     ("view-estimate", "view-details")):
+            column.button(
+                name,
+                key=key,
+                width="stretch",
+                type="primary" if current == name else "secondary",
+                on_click=set_view,
+                args=(name,),
+            )
     return str(st.session_state["view"])
 
 
@@ -503,10 +620,10 @@ def main() -> None:
     apply_style(theme)
 
     model, metadata = load_artifacts()
-    render_header(metadata)
+    render_header()
 
     view = view_switch()
-    st.divider()
+    render_stats(metadata)
 
     if view == "Model details":
         details_view(metadata)
