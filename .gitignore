@@ -7,7 +7,6 @@ __pycache__/
 .pytest_cache/
 
 # Reference documents and the written report are not published
-ML 3 (1).pdf
 report/
 
 # The raw Kaggle file is not redistributed; download it from the Kaggle page

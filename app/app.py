@@ -17,36 +17,52 @@ st.set_page_config(page_title="AutoWorth PK", page_icon="PK", layout="wide")
 
 PALETTES = {
     "light": {
-        "bg": "#f6f8f7",
+        "bg": "#f3f5f7",
         "surface": "#ffffff",
-        "panel": "#eef3f1",
-        "text": "#12201b",
-        "muted": "#657970",
-        "line": "#e0e7e4",
-        "accent": "#0f766e",
-        "accent_soft": "#e3f1ee",
+        "panel": "#eaedf1",
+        "text": "#0e1116",
+        "muted": "#5a636e",
+        "line": "#d9dee4",
+        "accent": "#0b4f9e",
+        "accent_soft": "#e7eef8",
         "on_accent": "#ffffff",
-        "shadow": "0 1px 2px rgba(16, 24, 40, .05)",
+        "shadow": "0 1px 2px rgba(14, 17, 22, .06)",
         "scheme": "light",
     },
     "dark": {
-        "bg": "#0b1210",
-        "surface": "#141f1b",
-        "panel": "#1a2722",
-        "text": "#e7efeb",
-        "muted": "#93a9a0",
-        "line": "#2a3a33",
-        "accent": "#34d1b2",
-        "accent_soft": "#12332c",
-        "on_accent": "#04231d",
+        "bg": "#0b0e13",
+        "surface": "#141922",
+        "panel": "#1a212b",
+        "text": "#e7ebf0",
+        "muted": "#8b96a5",
+        "line": "#252e3a",
+        "accent": "#5aa2f0",
+        "accent_soft": "#13233a",
+        "on_accent": "#06121f",
         "shadow": "none",
         "scheme": "dark",
     },
 }
 
+# Figures written by the notebook pipeline, shown on the Model details page.
+CHART_IMAGES = [
+    ("01_price_distribution.png", "Used-car asking price distribution"),
+    ("02_model_mae.png", "Test MAE by model"),
+    ("03_training_time.png", "Training time by model"),
+    ("04_pred_vs_actual.png", "Predicted vs actual price (best model)"),
+    ("05_residuals.png", "Residuals vs predicted price (best model)"),
+    ("06_feature_importance.png", "Top permutation importances (MAE increase)"),
+]
+
 CSS = Template(
     """
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    html, body, .stApp, .stApp button, .stApp input, .stApp select, .stApp textarea,
+    [data-testid="stMarkdownContainer"], [data-testid="stWidgetLabel"], [data-testid="stMetricLabel"] {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                     "Helvetica Neue", Arial, sans-serif;
+    }
     :root, .stApp {
         --background-color: $bg;
         --secondary-background-color: $surface;
@@ -59,15 +75,21 @@ CSS = Template(
         background-color: $bg !important;
     }
     header[data-testid="stHeader"] { background: transparent !important; box-shadow: none !important; }
+    /* the Streamlit toolbar carries the Deploy button, the main menu and the
+       signed-in account list, none of which belong in the finished app */
+    [data-testid="stToolbar"], [data-testid="stAppDeployButton"],
+    [data-testid="stMainMenu"], [data-testid="stToolbarActions"],
+    [data-testid="stStatusWidget"] { display: none !important; visibility: hidden !important; }
     .block-container { max-width: 1200px; padding: .9rem 2rem 3rem; }
     [data-testid="stMain"] [data-testid="stVerticalBlock"] { gap: .8rem; }
 
     /* ---- form controls -------------------------------------------------- */
-    /* The light background is painted by the baseweb wrapper elements
-       themselves, so they all have to be repainted, not just their children. */
-    .stApp [data-baseweb="input"], .stApp [data-baseweb="input"] *,
-    .stApp [data-baseweb="base-input"], .stApp [data-baseweb="base-input"] *,
-    .stApp [data-baseweb="select"], .stApp [data-baseweb="select"] *,
+    /* Streamlit 1.68 draws its controls with react-aria, not baseweb, and the
+       background sits on a wrapper div rather than on the input itself, so both
+       the wrapper and the input have to be repainted. */
+    .stApp .stSelectbox div[role="group"],
+    .stApp .stSelectbox input,
+    .stApp .stSelectbox div[role="group"] button,
     .stApp [data-testid="stTextInputRootElement"],
     .stApp [data-testid="stTextInputRootElement"] *,
     .stApp [data-testid="stNumberInputContainer"],
@@ -78,31 +100,33 @@ CSS = Template(
         border-color: $line !important;
         box-shadow: none !important;
     }
+    .stApp .stSelectbox div[role="group"],
     .stApp [data-testid="stTextInputRootElement"],
     .stApp [data-testid="stNumberInputContainer"] {
         border: 1px solid $line !important; border-radius: 9px !important;
     }
-    .stApp [data-baseweb="select"] > div { border-radius: 9px !important; }
-    .stApp [data-baseweb="select"]:focus-within > div,
+    .stApp .stSelectbox div[role="group"]:focus-within,
     .stApp [data-testid="stTextInputRootElement"]:focus-within,
     .stApp [data-testid="stNumberInputContainer"]:focus-within {
         border-color: $accent !important;
     }
+    .stApp .stSelectbox div[role="group"] svg { fill: $text !important; color: $text !important; }
     .stApp input::placeholder, .stApp textarea::placeholder {
         color: $muted !important; -webkit-text-fill-color: $muted !important; opacity: 1 !important;
     }
     .stApp input:disabled, .stApp input[readonly] { opacity: 1 !important; }
 
-    /* dropdown menus are rendered next to the select, but style both scopes */
-    div[data-baseweb="popover"], div[data-baseweb="popover"] > div,
-    div[data-baseweb="popover"] ul, div[data-baseweb="popover"] li,
-    ul[role="listbox"], ul[role="listbox"] *,
-    li[role="option"], li[role="option"] * {
+    /* the dropdown menu is portalled to the body, so it is styled globally */
+    [role="listbox"], [role="option"] {
         background-color: $surface !important;
+        color: $text !important;
+    }
+    [role="listbox"] *, [role="option"] * {
         color: $text !important;
         -webkit-text-fill-color: $text !important;
     }
-    li[role="option"]:hover, li[role="option"][aria-selected="true"] {
+    [role="option"]:hover, [role="option"][aria-selected="true"],
+    [role="option"][data-focused="true"] {
         background-color: $panel !important;
     }
 
@@ -131,9 +155,13 @@ CSS = Template(
                                      font-weight: 600 !important; }
 
     hr, [data-testid="stDivider"] { border-color: $line !important; margin: .7rem 0 !important; }
-    [data-testid="stVerticalBlockBorderWrapper"] {
+    /* Streamlit 1.68 draws the st.container(border=True) frame on the vertical
+       block itself and tags it with this emotion class; there is no
+       stVerticalBlockBorderWrapper element any more. */
+    [data-testid="stVerticalBlock"].st-emotion-cache-1wi932x,
+    [data-testid="stVerticalBlock"][data-test-wrap]:not(.st-key-views) {
         border-color: $line !important; background-color: $surface !important;
-        border-radius: 14px !important; box-shadow: $shadow;
+        border-radius: 12px !important; box-shadow: $shadow;
     }
     [data-testid="stExpander"] details {
         background-color: $surface !important; border: 1px solid $line !important;
@@ -171,9 +199,12 @@ CSS = Template(
     .stApp button[kind="primary"]:hover p {
         color: $on_accent !important; -webkit-text-fill-color: $on_accent !important;
     }
+    /* press feedback: the button visibly sinks while it is being clicked */
+    .stApp [data-testid^="stBaseButton"]:active,
+    .stApp button[kind]:active { transform: translateY(1px) scale(.99); }
 
     /* ---- view switch: two buttons joined into one segmented control ------ */
-    .st-key-views { margin-bottom: .55rem; }
+    .st-key-views { margin-top: 1rem; margin-bottom: .55rem; }
     .st-key-views [data-testid="stHorizontalBlock"] { gap: 0 !important; }
     .st-key-views [data-testid="stBaseButton-secondary"],
     .st-key-views button[kind="secondary"] {
@@ -212,24 +243,31 @@ CSS = Template(
     }
 
     /* ---- app widgets ---------------------------------------------------- */
-    .brand-name { font-size: 1.5rem; font-weight: 750; letter-spacing: -.025em; color: $text; }
+    .brand-row { display: flex; align-items: center; gap: .7rem; }
+    .brand-mark { width: 2.35rem; height: 2.35rem; flex: none; border-radius: 11px;
+                  display: grid; place-items: center; background-color: $accent;
+                  color: $on_accent; font-size: .78rem; font-weight: 800;
+                  letter-spacing: .02em; }
+    .brand-name { font-size: 1.45rem; font-weight: 800; letter-spacing: -.035em; color: $text; }
     .brand-sub { color: $muted; font-size: .88rem; margin-top: .2rem; }
     .card-title { color: $text; font-size: 1rem; font-weight: 700; letter-spacing: -.01em; }
     .card-sub { color: $muted; font-size: .82rem; margin: .15rem 0 .85rem; }
 
     .stat-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-                  gap: .7rem; margin: .9rem 0 .2rem; }
-    .stat-card { background-color: $surface; border: 1px solid $line;
-                 border-radius: 12px; padding: .65rem .85rem; box-shadow: $shadow; }
-    .stat-label { color: $muted; font-size: .68rem; font-weight: 650;
-                  letter-spacing: .07em; text-transform: uppercase; }
+                  margin: .9rem 0 .2rem; background-color: $surface;
+                  border: 1px solid $line; border-radius: 12px; overflow: hidden; }
+    .stat-card { padding: .68rem 1rem; border-left: 1px solid $line; }
+    .stat-card:first-child { border-left: none; }
+    .stat-label { color: $muted; font-size: .66rem; font-weight: 650;
+                  letter-spacing: .09em; text-transform: uppercase; }
     .stat-value { color: $text; font-size: 1.02rem; font-weight: 700;
-                  margin-top: .22rem; font-variant-numeric: tabular-nums; }
+                  margin-top: .2rem; font-variant-numeric: tabular-nums;
+                  letter-spacing: -.015em; }
 
     .est-label { color: $muted; font-size: .72rem; font-weight: 650;
                  letter-spacing: .09em; text-transform: uppercase; }
-    .est-price { font-size: 2.3rem; font-weight: 750; letter-spacing: -.035em;
-                 line-height: 1.08; margin: .5rem 0 .1rem; color: $text;
+    .est-price { font-size: 2.35rem; font-weight: 800; letter-spacing: -.04em;
+                 line-height: 1.05; margin: .5rem 0 .1rem; color: $text;
                  font-variant-numeric: tabular-nums; }
     .est-price.muted { color: $muted !important; }
     .est-note { color: $muted; font-size: .82rem; line-height: 1.6; }
@@ -237,6 +275,30 @@ CSS = Template(
                  background-color: $accent_soft; border-radius: 8px;
                  font-size: .82rem; color: $text; }
     .est-range strong { color: $text; font-weight: 700; }
+
+    /* the result card is the focal point: a soft accent wash behind it.
+       The extra bottom padding offsets Streamlit pulling the last row up by
+       1rem, which otherwise leaves the spec panel sitting on the card edge. */
+    .st-key-est-result {
+        background-image: linear-gradient(180deg, $accent_soft, $surface 58%);
+        padding-bottom: 2rem !important;
+    }
+    /* one-shot pop when a new price arrives, so the click is visibly confirmed */
+    @keyframes estPop {
+        0%   { opacity: 0; transform: translateY(9px) scale(.975); }
+        58%  { opacity: 1; transform: translateY(0) scale(1.014); }
+        100% { opacity: 1; transform: none; }
+    }
+    .est-price.fresh, .est-range.fresh { animation: estPop .55s cubic-bezier(.2, .7, .3, 1) both; }
+    .est-badge { display: inline-block; margin-left: .5rem; padding: .16rem .5rem;
+                 border-radius: 999px; vertical-align: middle;
+                 background-color: $accent; color: $on_accent;
+                 font-size: .64rem; font-weight: 750; letter-spacing: .06em;
+                 text-transform: uppercase; }
+    .est-empty { margin-top: .5rem; padding: 1.1rem .9rem; text-align: center;
+                 border: 1px dashed $line; border-radius: 12px; background-color: $panel;
+                 color: $muted; font-size: .84rem; line-height: 1.6; }
+    .est-empty strong { color: $text; }
 
     .spec { background-color: $panel; border-radius: 12px; padding: .7rem .85rem; }
     .spec-title { color: $text; font-size: .95rem; font-weight: 700; }
@@ -340,8 +402,12 @@ def render_header() -> None:
     brand_col, toggle_col = st.columns([3, 1], vertical_alignment="center")
     with brand_col:
         st.markdown(
+            '<div class="brand-row">'
+            '<div class="brand-mark">AW</div>'
+            "<div>"
             '<div class="brand-name">AutoWorth PK</div>'
-            '<div class="brand-sub">Estimate a used car asking price from its specs</div>',
+            '<div class="brand-sub">Estimate a used car asking price from its specs</div>'
+            "</div></div>",
             unsafe_allow_html=True,
         )
     with toggle_col:
@@ -408,7 +474,6 @@ def html_bullets(lines: list[str]) -> str:
 def estimate_view(model, metadata) -> None:
     categories = metadata["categories"]
     ranges = metadata["numeric_ranges"]
-    metrics = metadata["test_metrics"]
     year_min, year_max = ranges["year"]
     mileage_max = int(ranges["mileage_km"][1])
     engine_min, engine_max = ranges["engine_cc"]
@@ -465,26 +530,39 @@ def estimate_view(model, metadata) -> None:
     }
 
     with right:
-        with st.container(border=True):
+        with st.container(border=True, key="est-result"):
+            fresh = st.session_state.pop("estimate_fresh", False)
+            if fresh:
+                accent = PALETTES["dark" if st.session_state.get("dark_mode") else "light"]["accent"]
+                st.markdown(
+                    "<style>"
+                    "@keyframes estFlash{0%{box-shadow:0 0 0 0 " + accent + "66;}"
+                    "100%{box-shadow:0 0 0 13px " + accent + "00;}}"
+                    ".st-key-est-result{animation:estFlash .9s ease-out;}"
+                    "</style>",
+                    unsafe_allow_html=True,
+                )
             st.markdown('<div class="est-label">Estimated asking price</div>', unsafe_allow_html=True)
             price = st.session_state.get("estimate_price")
             if price is None:
-                st.markdown('<div class="est-price muted">PKR &mdash;</div>', unsafe_allow_html=True)
                 st.markdown(
-                    '<div class="est-note">Enter the vehicle details to see an indicative '
-                    "market value.</div>",
+                    '<div class="est-price muted">PKR &mdash;</div>'
+                    '<div class="est-empty">Enter the vehicle details on the left and press '
+                    "<strong>Estimate price</strong> to see an indicative market value.</div>",
                     unsafe_allow_html=True,
                 )
             else:
+                badge = '<span class="est-badge">Updated</span>' if fresh else ""
                 st.markdown(
-                    f'<div class="est-price">PKR {format_amount(price)}</div>',
+                    f'<div class="est-price{" fresh" if fresh else ""}">'
+                    f"PKR {format_amount(price)}{badge}</div>",
                     unsafe_allow_html=True,
                 )
                 price_range = st.session_state.get("estimate_range")
                 if price_range:
                     low, high = price_range
                     st.markdown(
-                        '<div class="est-range">Likely range &nbsp;'
+                        f'<div class="est-range{" fresh" if fresh else ""}">Likely range &nbsp;'
                         f"<strong>PKR {format_amount(low)} &ndash; "
                         f"{format_amount(high)}</strong></div>",
                         unsafe_allow_html=True,
@@ -495,45 +573,49 @@ def estimate_view(model, metadata) -> None:
                     unsafe_allow_html=True,
                 )
             st.markdown(html_spec(car), unsafe_allow_html=True)
-            st.divider()
-            metric_left, metric_right = st.columns(2)
-            metric_left.metric("Test MAE (PKR)", f"{metrics['MAE']:,.0f}")
-            metric_right.metric("Test R\u00b2", f"{metrics['R2']:.4f}")
 
-    with st.container(border=True):
-        st.markdown('<div class="section-title">How the estimate is produced</div>', unsafe_allow_html=True)
-        st.markdown(
-            html_bullets(
-                [
-                    "Nine inputs (brand, model, variant, year, mileage, fuel, transmission, "
-                    "engine size, city) go through <strong>one scikit-learn pipeline</strong>, so "
-                    "no preprocessing leaks from the test set.",
-                    "The pipeline derives car age, kilometres per year and an engine band, then "
-                    "imputes, scales, encodes and selects features.",
-                    "Six model families were compared with five-fold cross-validation; "
-                    "<strong>XGBoost</strong> won on cross-validated MAE and is retrained on all "
-                    f"{metadata['training_rows']:,} training rows.",
-                    "The range comes from two saved quantile models and covers "
-                    "<strong>77.0 percent</strong> of the test listings.",
-                ]
-            ),
-            unsafe_allow_html=True,
-        )
+        with st.container(border=True):
+            st.markdown(
+                '<div class="section-title">How the estimate is produced</div>',
+                unsafe_allow_html=True,
+            )
+            st.markdown(
+                html_bullets(
+                    [
+                        "Nine inputs (brand, model, variant, year, mileage, fuel, transmission, "
+                        "engine size, city) go through <strong>one scikit-learn pipeline</strong>, "
+                        "so no preprocessing leaks from the test set.",
+                        "The pipeline derives car age, kilometres per year and an engine band, then "
+                        "imputes, scales and encodes them on training rows only. Feature selection "
+                        "was tested and rejected because it made cross-validated MAE worse.",
+                        "Six model families were compared with five-fold cross-validation; "
+                        "<strong>XGBoost</strong> won on cross-validated MAE and is retrained on all "
+                        f"{metadata['training_rows']:,} training rows.",
+                        "The range comes from two saved quantile models and covers "
+                        "<strong>77.0 percent</strong> of the test listings.",
+                    ]
+                ),
+                unsafe_allow_html=True,
+            )
 
     if submitted:
         payload = {key: (value or None) if key == "variant" else value for key, value in car.items()}
-        try:
-            price = float(predict.predict_price(payload, model=model)[0])
-            st.session_state["estimate_price"] = price
-            price_range = predict.predict_range(payload)
-            if price_range is not None:
-                st.session_state["estimate_range"] = (
-                    float(price_range[0][0]),
-                    float(price_range[1][0]),
-                )
-            st.rerun()
-        except Exception as error:
-            st.error(f"Unable to calculate an estimate: {error}")
+        with st.spinner("Pricing this car\u2026"):
+            try:
+                price = float(predict.predict_price(payload, model=model)[0])
+                price_range = predict.predict_range(payload)
+            except Exception as error:
+                st.error(f"Unable to calculate an estimate: {error}")
+            else:
+                st.session_state["estimate_price"] = price
+                if price_range is not None:
+                    st.session_state["estimate_range"] = (
+                        float(price_range[0][0]),
+                        float(price_range[1][0]),
+                    )
+                # consumed on the next run to play the confirmation animation
+                st.session_state["estimate_fresh"] = True
+                st.rerun()
 
 
 def details_view(metadata) -> None:
@@ -583,6 +665,22 @@ def details_view(metadata) -> None:
             items = [(item["feature"], float(item["mae_increase_pkr"])) for item in top_features]
             st.markdown(html_bars(items), unsafe_allow_html=True)
 
+    available = [(name, caption) for name, caption in CHART_IMAGES
+                 if (ROOT / "images" / name).exists()]
+    if available:
+        with st.container(border=True):
+            st.markdown(
+                '<div class="section-title">Training charts</div>'
+                '<div class="section-sub">The figures saved by the notebook pipeline.</div>',
+                unsafe_allow_html=True,
+            )
+            for start in range(0, len(available), 2):
+                columns = st.columns(2, gap="medium")
+                for column, (name, caption) in zip(columns, available[start:start + 2]):
+                    column.image(
+                        str(ROOT / "images" / name), caption=caption, width="stretch"
+                    )
+
     st.caption(
         f"Trained on {metadata['training_rows']:,} listings \u00b7 "
         f"{test_metrics['MAPE']:.2f} percent mean absolute percentage error \u00b7 "
@@ -623,11 +721,11 @@ def main() -> None:
     render_header()
 
     view = view_switch()
-    render_stats(metadata)
 
     if view == "Model details":
         details_view(metadata)
     else:
+        render_stats(metadata)
         estimate_view(model, metadata)
 
     st.markdown(
