@@ -11,3 +11,6 @@ report/
 
 # The raw Kaggle file is not redistributed; download it from the Kaggle page
 data/raw/
+
+# Archives built for review or submission
+*.zip

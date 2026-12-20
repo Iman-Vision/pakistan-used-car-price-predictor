@@ -254,7 +254,7 @@ CSS = Template(
     .card-sub { color: $muted; font-size: .82rem; margin: .15rem 0 .85rem; }
 
     .stat-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-                  margin: .9rem 0 .2rem; background-color: $surface;
+                  margin: .9rem 0 1rem; background-color: $surface;
                   border: 1px solid $line; border-radius: 12px; overflow: hidden; }
     .stat-card { padding: .68rem 1rem; border-left: 1px solid $line; }
     .stat-card:first-child { border-left: none; }
@@ -300,7 +300,8 @@ CSS = Template(
                  color: $muted; font-size: .84rem; line-height: 1.6; }
     .est-empty strong { color: $text; }
 
-    .spec { background-color: $panel; border-radius: 12px; padding: .7rem .85rem; }
+    .spec { background-color: $panel; border-radius: 12px; padding: .7rem .85rem;
+            margin-top: 1rem; }
     .spec-title { color: $text; font-size: .95rem; font-weight: 700; }
     .spec-line { color: $muted; font-size: .8rem; line-height: 1.65;
                  margin-top: .1rem; }
@@ -582,17 +583,11 @@ def estimate_view(model, metadata) -> None:
             st.markdown(
                 html_bullets(
                     [
-                        "Nine inputs (brand, model, variant, year, mileage, fuel, transmission, "
-                        "engine size, city) go through <strong>one scikit-learn pipeline</strong>, "
-                        "so no preprocessing leaks from the test set.",
-                        "The pipeline derives car age, kilometres per year and an engine band, then "
-                        "imputes, scales and encodes them on training rows only. Feature selection "
-                        "was tested and rejected because it made cross-validated MAE worse.",
+                        "All nine inputs go through <strong>one scikit-learn pipeline</strong>, so "
+                        "no preprocessing leaks from the test set.",
                         "Six model families were compared with five-fold cross-validation; "
                         "<strong>XGBoost</strong> won on cross-validated MAE and is retrained on all "
                         f"{metadata['training_rows']:,} training rows.",
-                        "The range comes from two saved quantile models and covers "
-                        "<strong>77.0 percent</strong> of the test listings.",
                     ]
                 ),
                 unsafe_allow_html=True,
