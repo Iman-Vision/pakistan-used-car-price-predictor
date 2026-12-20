@@ -1,0 +1,188 @@
+{
+  "project": "AutoWorth PK",
+  "target": "price_pkr",
+  "reference_year": 2026,
+  "training_rows": 8444,
+  "test_rows": 2111,
+  "test_metrics": {
+    "MAE": 601685.0343735197,
+    "MSE": 5562091070208.51,
+    "RMSE": 2358408.588478364,
+    "R2": 0.886237091647855,
+    "MAPE": 11.336398777620472,
+    "MedianAPE": 6.94988188976378
+  },
+  "cv_metrics": {
+    "cv_mae": 568735.0
+  },
+  "input_features": [
+    "brand",
+    "model",
+    "variant",
+    "year",
+    "mileage_km",
+    "fuel_type",
+    "transmission",
+    "engine_cc",
+    "city"
+  ],
+  "categories": {
+    "brand": [
+      "Audi",
+      "Changan",
+      "Chery",
+      "Daihatsu",
+      "Haval",
+      "Honda",
+      "Hyundai",
+      "Jaecoo",
+      "KIA",
+      "MG",
+      "Mercedes Benz",
+      "Mitsubishi",
+      "Nissan",
+      "Other",
+      "Suzuki",
+      "Toyota"
+    ],
+    "model": [
+      "Alto",
+      "Aqua",
+      "Bolan",
+      "City",
+      "Civic",
+      "Corolla",
+      "Cultus",
+      "Cuore",
+      "Dayz",
+      "Fortuner",
+      "H6",
+      "HS",
+      "Hilux",
+      "Land Cruiser",
+      "Mehran",
+      "Mira",
+      "N",
+      "Other",
+      "Passo",
+      "Picanto",
+      "Prado",
+      "Prius",
+      "Raize",
+      "Santro",
+      "Sportage",
+      "Swift",
+      "Tucson",
+      "Vezel",
+      "Vitz",
+      "Wagon R",
+      "Yaris"
+    ],
+    "city": [
+      "Abbottabad",
+      "Bahawalpur",
+      "Faisalabad",
+      "Gujranwala",
+      "Gujrat",
+      "Hyderabad",
+      "Islamabad",
+      "Jhelum",
+      "Karachi",
+      "Lahore",
+      "Mardan",
+      "Multan",
+      "Okara",
+      "Other",
+      "Peshawar",
+      "Quetta",
+      "Rahim Yar Khan",
+      "Rawalpindi",
+      "Sahiwal",
+      "Sargodha",
+      "Sheikhupura",
+      "Sialkot",
+      "Wah Cantt"
+    ],
+    "fuel_type": [
+      "CNG",
+      "Diesel",
+      "Electric",
+      "Hybrid",
+      "LPG",
+      "PHEV",
+      "Petrol"
+    ],
+    "transmission": [
+      "Automatic",
+      "Manual"
+    ],
+    "engine_band": [
+      "<=800",
+      "801-1000",
+      "1001-1300",
+      "1301-1600",
+      "1601-2000",
+      "2001-3000",
+      ">3000"
+    ]
+  },
+  "numeric_ranges": {
+    "year": [
+      1961,
+      2026
+    ],
+    "mileage_km": [
+      6,
+      352000
+    ],
+    "engine_cc": [
+      600,
+      5700
+    ]
+  },
+  "versions": {
+    "python": "3.12.10",
+    "scikit-learn": "1.10.0",
+    "xgboost": "3.4.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  },
+  "top_features": [
+    {
+      "feature": "engine_cc",
+      "mae_increase_pkr": 1967184.0833333333
+    },
+    {
+      "feature": "year",
+      "mae_increase_pkr": 1643406.1666666667
+    },
+    {
+      "feature": "transmission",
+      "mae_increase_pkr": 484213.5833333333
+    },
+    {
+      "feature": "model",
+      "mae_increase_pkr": 475416.75
+    },
+    {
+      "feature": "brand",
+      "mae_increase_pkr": 471162.8333333333
+    },
+    {
+      "feature": "mileage_km",
+      "mae_increase_pkr": 282166.8333333333
+    },
+    {
+      "feature": "fuel_type",
+      "mae_increase_pkr": 177961.25
+    },
+    {
+      "feature": "city",
+      "mae_increase_pkr": 31698.208333333332
+    },
+    {
+      "feature": "variant",
+      "mae_increase_pkr": 3942.7083333333335
+    }
+  ]
+}
